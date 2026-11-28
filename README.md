@@ -10,7 +10,7 @@ A lightweight, modern **C++20 Merkle Tree** library backed by **OpenSSL 3.0+ (`E
 
 - **Modern OpenSSL `EVP` API:** Uses `EVP_Digest*` with RAII (`std::unique_ptr`) cleanup—no deprecated `SHA256_*` calls.
 - **RFC 6962 Domain Separation:** Prepends `0x00` to leaf hashes and `0x01` to internal node hashes to prevent second-preimage attacks.
-- **Batch & Incremental Construction:** Build a tree upfront from a vector of blocks or append leaves incrementally in \(O(\log N)\) time via `add_leaf()`.
+- **Batch & Incremental Construction:** Build a tree upfront from a vector of blocks or append leaves incrementally in \(O(log N)\) time via `add_leaf()`.
 - **Inclusion Proofs & Serialization:** Generate Merkle proofs (`get_proof`), verify them statically without the full tree (`verify_proof`), and serialize/deserialize proofs into a compact 33-byte-per-node binary or hex format.
 - **Zero OpenSSL Header Leakage:** Public consumers only include standard C++20 headers (`MerkleTree.hpp`).
 
