@@ -1,5 +1,9 @@
 # merkle-tree-cpp
 
+[![C++20 CI](https://github.com)](https://github.com)
+[![License: MIT](https://shields.io)](LICENSE)
+![C++20](https://shields.io)
+
 A lightweight, modern **C++20 Merkle Tree** library backed by **OpenSSL 3.0+ (`EVP`)** SHA-256 hashing.
 
 ## Features
@@ -98,4 +102,3 @@ int main() {
 | :--- | :--- | :--- |
 | `0` | 1 byte | Sibling position flag (`0x01` = left sibling, `0x00` = right sibling) |
 | `1..32` | 32 bytes | SHA-256 digest of the sibling node |
-
