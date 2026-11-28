@@ -1,8 +1,8 @@
 # merkle-tree-cpp
 
-[![C++20 CI](https://github.com)](https://github.com)
-[![License: MIT](https://shields.io)](LICENSE)
-![C++20](https://shields.io)
+[![C++20 CI](https://github.com/n2vo/merkle-tree-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/n2vo/merkle-tree-cpp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus)
 
 A lightweight, modern **C++20 Merkle Tree** library backed by **OpenSSL 3.0+ (`EVP`)** SHA-256 hashing.
 
