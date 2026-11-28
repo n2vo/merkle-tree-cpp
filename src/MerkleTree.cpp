@@ -67,16 +67,18 @@ MerkleTree::MerkleTree(const std::vector<std::vector<uint8_t>>& data_blocks) {
     }
     levels_.push_back(std::move(current_level));
 
-    // Keep unpadded levels; duplicate odd rightmost nodes on the fly when hashing
+    // Keep unpadded levels; promote odd rightmost nodes unchanged (avoids CVE-2012-2459)
     while (levels_.back().size() > 1) {
         const auto& prev = levels_.back();
         std::vector<Hash> next_level;
         next_level.reserve((prev.size() + 1) / 2);
 
         for (std::size_t i = 0; i < prev.size(); i += 2) {
-            const Hash& left = prev.at(i);
-            const Hash& right = (i + 1 < prev.size()) ? prev.at(i + 1) : left;
-            next_level.push_back(hash_node(left, right));
+            if (i + 1 < prev.size()) {
+                next_level.push_back(hash_node(prev.at(i), prev.at(i + 1)));
+            } else {
+                next_level.push_back(prev.at(i)); // promote unpaired node
+            }
         }
         levels_.push_back(std::move(next_level));
     }
@@ -101,9 +103,9 @@ void MerkleTree::add_leaf(std::span<const uint8_t> data) {
         // Recompute the rightmost parent on lvl + 1
         std::size_t right_idx = nodes.size() - 1;
         bool is_odd_count = (nodes.size() % 2 != 0);
-        const Hash& left = is_odd_count ? nodes.at(right_idx) : nodes.at(right_idx - 1);
-        const Hash& right = nodes.at(right_idx);
-        Hash parent = hash_node(left, right);
+        Hash parent = is_odd_count
+            ? nodes.at(right_idx)                                    // promote unpaired node
+            : hash_node(nodes.at(right_idx - 1), nodes.at(right_idx));
 
         if (lvl + 1 == levels_.size()) {
             levels_.push_back({parent});
@@ -148,12 +150,12 @@ std::vector<ProofNode> MerkleTree::get_proof(std::size_t index) const {
         bool is_right_child = (current_idx % 2 != 0);
         std::size_t sibling_idx = is_right_child ? current_idx - 1 : current_idx + 1;
 
-        Hash sibling_hash = (sibling_idx < nodes.size()) ? nodes.at(sibling_idx) : nodes.at(current_idx);
-
-        proof.push_back(ProofNode{
-            .hash = sibling_hash,
-            .is_left = is_right_child
-        });
+        if (sibling_idx < nodes.size()) { // promoted nodes contribute no proof step
+            proof.push_back(ProofNode{
+                .hash = nodes.at(sibling_idx),
+                .is_left = is_right_child
+            });
+        }
 
         current_idx /= 2;
     }

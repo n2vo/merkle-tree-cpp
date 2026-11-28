@@ -125,6 +125,17 @@ void test_proof_serialization() {
     assert(merkle::MerkleTree::verify_proof(blocks.at(2), restored_proof, tree.root()));
 }
 
+void test_odd_node_no_duplication_collision() {
+    // CVE-2012-2459: duplicating the odd node makes [a,b,c] and [a,b,c,c] share a root
+    std::vector<std::vector<uint8_t>> three = {to_bytes("a"), to_bytes("b"), to_bytes("c")};
+    std::vector<std::vector<uint8_t>> four  = {to_bytes("a"), to_bytes("b"), to_bytes("c"), to_bytes("c")};
+    merkle::MerkleTree t3(three);
+    merkle::MerkleTree t4(four);
+
+    assert(t3.root() != t4.root() && "Distinct leaf lists must not share a root");
+    assert(!merkle::MerkleTree::verify_proof(four.at(3), t4.get_proof(3), t3.root()));
+}
+
 } // namespace
 
 int main() {
@@ -135,6 +146,7 @@ int main() {
     test_out_of_bounds();
     test_incremental_add_leaf();
     test_proof_serialization();
+    test_odd_node_no_duplication_collision();
 
     std::cout << "All MerkleTree unit tests passed!\n";
     return 0;
